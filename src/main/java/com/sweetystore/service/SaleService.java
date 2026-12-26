@@ -10,6 +10,8 @@ import com.sweetystore.exception.InsufficientStockException;
 import com.sweetystore.exception.ProductNotFoundException;
 import com.sweetystore.repository.ProductRepository;
 import com.sweetystore.repository.SaleRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,6 +22,10 @@ import java.util.Set;
 
 @Service
 public class SaleService {
+
+    private static final Logger log =
+            LoggerFactory.getLogger(SaleService.class);
+
     private final SaleRepository saleRepository;
     private final ProductRepository productRepository;
 
@@ -29,6 +35,8 @@ public class SaleService {
     }
     @Transactional
     public SaleResponseDTO createSale(SaleRequestDTO saleRequestDTO){
+
+        log.info("Sale creation started");
 
         if(saleRequestDTO == null || saleRequestDTO.getItems() == null || saleRequestDTO.getItems().isEmpty()){
             throw new IllegalArgumentException("request or requested items should not be null");
@@ -51,8 +59,15 @@ public class SaleService {
             }
             Product product = productRepository.findById(productId).orElseThrow(()
                     -> new ProductNotFoundException("Product not found"));
+            log.debug("Processing product ID: {}", productId);
             Integer availableStock = product.getQuantity();
             if(quantity > availableStock){
+                log.warn(
+                        "Insufficient stock for product ID: {}. Requested: {}, Available: {}",
+                        productId,
+                        quantity,
+                        availableStock
+                );
                 throw new InsufficientStockException("requested quantity exceeds available stock");
             }
             Integer remainingStock = availableStock - quantity;
@@ -70,6 +85,7 @@ public class SaleService {
         }
         sale.setTotalAmount(totalAmount);
         Sale savedSale = saleRepository.save(sale);
+        log.info("Sale created successfully with ID: {}", savedSale.getId());
         SaleResponseDTO saleResponseDTO = new SaleResponseDTO();
         saleResponseDTO.setCustomerName(sale.getCustomerName());
         saleResponseDTO.setId(savedSale.getId());
