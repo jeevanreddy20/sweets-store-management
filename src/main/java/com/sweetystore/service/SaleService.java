@@ -12,12 +12,15 @@ import com.sweetystore.repository.ProductRepository;
 import com.sweetystore.repository.SaleRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 @Service
@@ -92,6 +95,33 @@ public class SaleService {
         saleResponseDTO.setSaleDate(sale.getSaleDate());
         saleResponseDTO.setTotalAmount(sale.getTotalAmount());
         return saleResponseDTO;
+
+    }
+
+    public Page<SaleResponseDTO> getSalesHistory(int page, int size) {
+        if (page < 0 || size <= 0) {
+            throw new IllegalArgumentException("Page must be zero or greater, and size must be at least 1");
+        }
+        Pageable pageable = PageRequest.of(page,size, Sort.by("saleDate").descending());
+
+        Page<Sale> salePage = saleRepository.findAll(pageable);
+
+        List<SaleResponseDTO> dtoList = new ArrayList<>();
+
+        for(Sale sale : salePage.getContent()){
+            SaleResponseDTO dto = new SaleResponseDTO();
+            dto.setCustomerName(sale.getCustomerName());
+            dto.setSaleDate(sale.getSaleDate());
+            dto.setId(sale.getId());
+            dto.setTotalAmount(sale.getTotalAmount());
+            dtoList.add(dto);
+        }
+        Page<SaleResponseDTO> responsePage = new PageImpl<>(
+                dtoList,
+                pageable,
+                salePage.getTotalElements()
+        );
+        return responsePage;
 
     }
 }
