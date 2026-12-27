@@ -12,23 +12,24 @@ import java.util.List;
 @Getter
 @Setter
 @Entity
-public class Sale {
+@Table(name = "orders")
+public class Order {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     private String customerName;
 
-    private LocalDateTime saleDate;
+    private LocalDateTime orderDate;
 
-    @OneToMany(mappedBy = "sale", cascade = CascadeType.PERSIST)
-    private List<SaleItem> items = new ArrayList<>();
+    @OneToMany(mappedBy = "order", cascade = CascadeType.PERSIST)
+    private List<OrderItem> items = new ArrayList<>();
 
     private BigDecimal totalAmount;
 
-    public void addItem(SaleItem item){
+    public void addItem(OrderItem item){
         items.add(item);
-        item.setSale(this);
+        item.setOrder(this);
     }
 
 }

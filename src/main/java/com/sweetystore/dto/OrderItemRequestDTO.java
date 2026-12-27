@@ -5,7 +5,7 @@ import jakarta.validation.constraints.Positive;
 import lombok.Data;
 
 @Data
-public class SaleItemRequestDTO {
+public class OrderItemRequestDTO {
 
     @NotNull(message = "productId should not be null")
     @Positive(message = "Product ID must be greater than zero")

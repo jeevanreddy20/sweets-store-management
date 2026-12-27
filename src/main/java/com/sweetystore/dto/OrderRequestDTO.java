@@ -9,13 +9,13 @@ import lombok.Data;
 import java.util.List;
 
 @Data
-public class SaleRequestDTO {
+public class OrderRequestDTO {
 
     @NotBlank(message = "Customer name is required")
     private String customerName;
 
     @NotEmpty(message = "At least one item is required")
     @Valid
-    private List<@NotNull SaleItemRequestDTO> items;
+    private List<@NotNull OrderItemRequestDTO> items;
 
 }
