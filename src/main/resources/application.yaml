@@ -2,6 +2,15 @@ spring:
   application:
     name: sweety-store-management
 
+#  devtools:
+#    restart:
+#      poll-interval: 300s
+#      quiet-period: 5s
+#      additional-exclude:
+#        - logs/**
+#        - "*.log"
+#        - "*.gz"
+
   datasource:
     url: jdbc:postgresql://localhost:15432/sweety_store
     username: admin
@@ -10,16 +19,14 @@ spring:
   jpa:
     hibernate:
       ddl-auto: update
-    show-sql: true
+    show-sql: false
 
 logging:
   level:
-    root: INFO
-    com.sweetystore: DEBUG
-
+    root: WARN
+    com.sweetystore: INFO
   file:
-    name: logs/sweety-store.log
-
+    name: ${java.io.tmpdir}/sweety-store/sweety-store.log
   logback:
     rollingpolicy:
       max-file-size: 10MB
