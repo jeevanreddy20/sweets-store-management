@@ -1,4 +1,4 @@
-package com.sweetystore.entity;
+package com.sweetsstore.entity;
 
 import jakarta.persistence.*;
 import lombok.Getter;

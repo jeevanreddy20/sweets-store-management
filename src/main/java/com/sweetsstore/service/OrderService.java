@@ -1,15 +1,16 @@
-package com.sweetystore.service;
+package com.sweetsstore.service;
 
-import com.sweetystore.dto.OrderItemRequestDTO;
-import com.sweetystore.dto.OrderRequestDTO;
-import com.sweetystore.dto.OrderResponseDTO;
-import com.sweetystore.entity.Product;
-import com.sweetystore.entity.Order;
-import com.sweetystore.entity.OrderItem;
-import com.sweetystore.exception.InsufficientStockException;
-import com.sweetystore.exception.ProductNotFoundException;
-import com.sweetystore.repository.ProductRepository;
-import com.sweetystore.repository.OrderRepository;
+import com.sweetsstore.dto.DailySalesReportDTO;
+import com.sweetsstore.dto.OrderItemRequestDTO;
+import com.sweetsstore.dto.OrderRequestDTO;
+import com.sweetsstore.dto.OrderResponseDTO;
+import com.sweetsstore.entity.Product;
+import com.sweetsstore.entity.Order;
+import com.sweetsstore.entity.OrderItem;
+import com.sweetsstore.exception.InsufficientStockException;
+import com.sweetsstore.exception.ProductNotFoundException;
+import com.sweetsstore.repository.ProductRepository;
+import com.sweetsstore.repository.OrderRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.*;
@@ -17,11 +18,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 @Service
 public class OrderService {
@@ -123,5 +122,65 @@ public class OrderService {
         );
         return responsePage;
 
+    }
+
+    public List<DailySalesReportDTO> getDailySalesReport(LocalDate startDate, LocalDate endDate) {
+
+        if (startDate == null || endDate == null) {
+            throw new IllegalArgumentException("Start date and end date are required");
+        }
+
+        if (startDate.isAfter(endDate)) {
+            throw new IllegalArgumentException("Start date should not be greater than end date");
+        }
+
+        LocalDateTime startDateTime = startDate.atStartOfDay();
+        LocalDateTime endDateTime = endDate.plusDays(1).atStartOfDay();
+
+        // Step 3: Retrieve orders within the date range
+        List<Order> orders = orderRepository.findByOrderDateGreaterThanEqualAndOrderDateLessThan(startDateTime, endDateTime);
+        log.info("Fetched {} orders between {} and {}", orders.size(), startDateTime, endDateTime);
+
+        // Step 4: Create a map to group daily reports
+        Map<LocalDate, DailySalesReportDTO> reportMap = new HashMap<>();
+
+        // Step 5: Process each order
+        for (Order order : orders) {
+
+            LocalDate date = order.getOrderDate().toLocalDate();
+
+            // Create a new report entry if the date doesn't exist
+            if (!reportMap.containsKey(date)) {
+
+                DailySalesReportDTO dto = new DailySalesReportDTO();
+
+                dto.setDate(date);
+                dto.setTotalOrders(0L);
+                dto.setTotalRevenue(BigDecimal.ZERO);
+
+                reportMap.put(date, dto);
+            }
+
+            // Retrieve the report for the current date
+            DailySalesReportDTO dto = reportMap.get(date);
+
+            // Increase the order count
+            dto.setTotalOrders(dto.getTotalOrders() + 1);
+
+            // Add the current order's amount to daily revenue
+            dto.setTotalRevenue(
+                    dto.getTotalRevenue().add(order.getTotalAmount())
+            );
+        }
+
+        // Step 6: Convert map values into a list
+        List<DailySalesReportDTO> reports =
+                new ArrayList<>(reportMap.values());
+
+        // Step 7: Sort reports by date
+        reports.sort(Comparator.comparing(DailySalesReportDTO::getDate));
+
+        // Step 8: Return daily reports
+        return reports;
     }
 }

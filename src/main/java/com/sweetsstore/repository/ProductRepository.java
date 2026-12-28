@@ -1,6 +1,6 @@
-package com.sweetystore.repository;
+package com.sweetsstore.repository;
 
-import com.sweetystore.entity.Product;
+import com.sweetsstore.entity.Product;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

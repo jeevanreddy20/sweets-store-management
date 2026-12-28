@@ -1,13 +1,13 @@
-package com.sweetystore.service;
+package com.sweetsstore.service;
 
-import com.sweetystore.dto.ProductRequestDto;
-import com.sweetystore.dto.ProductResponseDto;
-import com.sweetystore.dto.StockAdjustmentRequestDto;
-import com.sweetystore.entity.Product;
-import com.sweetystore.exception.InsufficientStockException;
-import com.sweetystore.exception.ProductNotFoundException;
-import com.sweetystore.mapper.ProductMapper;
-import com.sweetystore.repository.ProductRepository;
+import com.sweetsstore.dto.ProductRequestDto;
+import com.sweetsstore.dto.ProductResponseDto;
+import com.sweetsstore.dto.StockAdjustmentRequestDto;
+import com.sweetsstore.entity.Product;
+import com.sweetsstore.exception.InsufficientStockException;
+import com.sweetsstore.exception.ProductNotFoundException;
+import com.sweetsstore.mapper.ProductMapper;
+import com.sweetsstore.repository.ProductRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

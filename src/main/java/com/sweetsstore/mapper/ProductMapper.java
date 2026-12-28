@@ -1,8 +1,8 @@
-package com.sweetystore.mapper;
+package com.sweetsstore.mapper;
 
-import com.sweetystore.dto.ProductRequestDto;
-import com.sweetystore.dto.ProductResponseDto;
-import com.sweetystore.entity.Product;
+import com.sweetsstore.dto.ProductRequestDto;
+import com.sweetsstore.dto.ProductResponseDto;
+import com.sweetsstore.entity.Product;
 import org.springframework.stereotype.Component;
 
 @Component

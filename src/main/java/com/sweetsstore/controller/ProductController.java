@@ -1,10 +1,10 @@
-package com.sweetystore.controller;
+package com.sweetsstore.controller;
 
-import com.sweetystore.dto.ProductRequestDto;
-import com.sweetystore.dto.ProductResponseDto;
-import com.sweetystore.dto.StockAdjustmentRequestDto;
-import com.sweetystore.exception.InsufficientStockException;
-import com.sweetystore.service.ProductService;
+import com.sweetsstore.dto.ProductRequestDto;
+import com.sweetsstore.dto.ProductResponseDto;
+import com.sweetsstore.dto.StockAdjustmentRequestDto;
+import com.sweetsstore.exception.InsufficientStockException;
+import com.sweetsstore.service.ProductService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

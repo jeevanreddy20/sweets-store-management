@@ -1,4 +1,4 @@
-package com.sweetystore.dto;
+package com.sweetsstore.dto;
 
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
