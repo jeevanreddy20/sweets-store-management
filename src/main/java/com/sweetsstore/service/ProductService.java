@@ -8,8 +8,10 @@ import com.sweetsstore.exception.InsufficientStockException;
 import com.sweetsstore.exception.ProductNotFoundException;
 import com.sweetsstore.mapper.ProductMapper;
 import com.sweetsstore.repository.ProductRepository;
+import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -141,4 +143,93 @@ public class ProductService {
                 .map(mapper::toResponseDto)
                 .toList();
     }
+
+    public List<ProductResponseDto> searchProducts(String name) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Product name cannot be empty");
+        }
+        List<Product> products = repository.searchProductsByName(name);
+        List<ProductResponseDto> responseList = new ArrayList<>();
+        for(Product product :products){
+            ProductResponseDto dto = new ProductResponseDto();
+            dto.setId(product.getId());
+            dto.setName(product.getName());
+            dto.setPrice(product.getPrice());
+            dto.setQuantity(product.getQuantity());
+            responseList.add(dto);
+        }
+        return responseList;
+    }
+
+    public List<ProductResponseDto> searchProductByPriceRange(Double min, Double max){
+        if (min == null || max == null) {
+            throw new IllegalArgumentException("Minimum and maximum prices are required");
+        }
+
+        if (!Double.isFinite(min) || !Double.isFinite(max)
+                || min < 0 || max < 0 || min > max) {
+            throw new IllegalArgumentException("Invalid price range");
+        }
+        List<Product> products = repository.searchProductByPriceRange(min, max);
+
+        List<ProductResponseDto> productList = new ArrayList<>();
+        for(Product product : products){
+            ProductResponseDto dto = new ProductResponseDto();
+            dto.setId(product.getId());
+            dto.setName(product.getName());
+            dto.setQuantity(product.getQuantity());
+            dto.setPrice(product.getPrice());
+            productList.add(dto);
+        }
+        return productList;
+    }
+
+    public List<ProductResponseDto> availableStocks(Boolean check){
+
+        if (check == null) {
+            throw new IllegalArgumentException("Stock availability is required");
+        }
+        List<Product> products = repository.availableStock(check);
+
+        List<ProductResponseDto> productList = new ArrayList<>();
+        for(Product product : products){
+            ProductResponseDto dto = new ProductResponseDto();
+            dto.setId(product.getId());
+            dto.setName(product.getName());
+            dto.setQuantity(product.getQuantity());
+            dto.setPrice(product.getPrice());
+            productList.add(dto);
+        }
+        return productList;
+    }
+
+    public Page<ProductResponseDto> getPaginatedProducts(int page, int size) {
+        if (page < 0 || size <= 0) {
+            throw new IllegalArgumentException("Page must be zero or greater, and size must be at least 1");
+        }
+
+        Pageable pageable = PageRequest.of(page,size, Sort.by("name").descending());
+
+        Page<Product> productPage = repository.findAll(pageable);
+
+        List<ProductResponseDto> products = new ArrayList<>();
+
+        for(Product product : productPage){
+            ProductResponseDto dto = new ProductResponseDto();
+            dto.setId(product.getId());
+            dto.setName(product.getName());
+            dto.setPrice(product.getPrice());
+            dto.setQuantity(product.getQuantity());
+            products.add(dto);
+        }
+        Page<ProductResponseDto> responsePage = new PageImpl<>(
+                products,
+                pageable,
+                productPage.getTotalElements()
+        );
+
+        return responsePage;
+
+    }
+
 }

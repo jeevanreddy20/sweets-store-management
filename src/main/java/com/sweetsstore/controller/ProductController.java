@@ -6,12 +6,14 @@ import com.sweetsstore.dto.StockAdjustmentRequestDto;
 import com.sweetsstore.exception.InsufficientStockException;
 import com.sweetsstore.service.ProductService;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 @RestController
-@RequestMapping("/products")
+@RequestMapping("/api/products")
 public class ProductController {
 
     private final ProductService service;
@@ -58,6 +60,25 @@ public class ProductController {
     @GetMapping("/low-stock/{threshold}")
     public List<ProductResponseDto> lowStockAlert(@PathVariable Integer threshold) {
         return service.getLowStockProducts(threshold);
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<List<ProductResponseDto> >productSearch(@RequestParam String name){
+        return ResponseEntity.status(HttpStatus.OK).body(service.searchProducts(name));
+    }
+
+    @GetMapping("/filter/price")
+    public ResponseEntity<List<ProductResponseDto>> productSearchByPrice(@RequestParam Double min, @RequestParam Double max){
+        return ResponseEntity.status(HttpStatus.OK).body(service.searchProductByPriceRange(min, max));
+    }
+
+    @GetMapping("/availableStocks")
+    public ResponseEntity<List<ProductResponseDto>>availableStocks(@RequestParam Boolean check){
+        return ResponseEntity.status(HttpStatus.OK).body(service.availableStocks(check));
+    }
+    @GetMapping("/paginated")
+    public ResponseEntity<Page<ProductResponseDto>> getPaginatedProducts(@RequestParam int page, @RequestParam int size){
+        return ResponseEntity.status(HttpStatus.OK).body(service.getPaginatedProducts(page, size));
     }
 
 }
