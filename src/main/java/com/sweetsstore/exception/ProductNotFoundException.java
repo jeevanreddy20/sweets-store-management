@@ -1,4 +1,4 @@
-package com.sweetystore.exception;
+package com.sweetsstore.exception;
 
 public class ProductNotFoundException extends RuntimeException {
 

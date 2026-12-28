@@ -1,6 +1,6 @@
-package com.sweetystore.repository;
+package com.sweetsstore.repository;
 
-import com.sweetystore.entity.OrderItem;
+import com.sweetsstore.entity.OrderItem;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface OrderItemRepository extends JpaRepository<OrderItem, Long> {

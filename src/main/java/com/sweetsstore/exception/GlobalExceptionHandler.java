@@ -1,4 +1,4 @@
-package com.sweetystore.exception;
+package com.sweetsstore.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
