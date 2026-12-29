@@ -5,6 +5,7 @@ import com.sweetsstore.dto.ProductResponseDto;
 import com.sweetsstore.dto.StockAdjustmentRequestDto;
 import com.sweetsstore.exception.InsufficientStockException;
 import com.sweetsstore.service.ProductService;
+import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
@@ -61,7 +62,10 @@ public class ProductController {
     public List<ProductResponseDto> lowStockAlert(@PathVariable Integer threshold) {
         return service.getLowStockProducts(threshold);
     }
-
+    @Operation(
+            summary = "Search products by name",
+            description = "Returns products whose names contain the search term, ignoring case."
+    )
     @GetMapping("/search")
     public ResponseEntity<List<ProductResponseDto> >productSearch(@RequestParam String name){
         return ResponseEntity.status(HttpStatus.OK).body(service.searchProducts(name));
